@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Namhansanseong Fortress, Walking the Path of a Thousand Years</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;700&display=swap');
+
+        /* 초기화 */
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+            -webkit-tap-highlight-color: transparent; 
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            font-family: 'Noto Serif', serif; 
+            background: #2b2b2b; 
+        }
+
+        body { 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+        }
+
+        #app-container {
+            width: 100%;
+            max-width: 480px;
+            height: 100%; 
+            position: relative;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            overflow: hidden; 
+        }
+
+        /* 배경 레이어 */
+        .bg-layer {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            opacity: 0; 
+            transition: opacity 1s ease-in-out; 
+            z-index: 0; 
+        }
+
+        .bg-layer.active { opacity: 1; }
+
+        /* 화면 구조 */
+        .screen {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            display: none; 
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            z-index: 5; 
+        }
+        
+        .screen.active { 
+            display: block; 
+            z-index: 10;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .screen-inner {
+            display: flex;
+            min-height: 100%;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .scroll-ui {
+            background: #fdfaf0;
+            border: 2px solid #8c7b65;
+            border-radius: 5px;
+            padding: 30px 20px;
+            width: 100%;
+            text-align: center;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.1), 0 5px 15px rgba(0,0,0,0.3);
+            position: relative;
+            background-color: rgba(253, 250, 240, 0.95); 
+        }
+
+        .scroll-ui::before, .scroll-ui::after {
+            content: '';
+            position: absolute;
+            left: -10px; right: -10px;
+            height: 15px;
+            background: #5c4a3d;
+            border-radius: 10px;
+            pointer-events: none; 
+        }
+        .scroll-ui::before { top: -10px; }
+        .scroll-ui::after { bottom: -10px; }
+
+        /* 넛지(Nudge) UX UI 스타일 */
+        .nudge-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        .nudge-step {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background-color: #e5dfcf; 
+            color: #8c7b65;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 14px;
+            font-family: sans-serif;
+            transition: 0.3s;
+        }
+        .nudge-step.active {
+            background-color: #d94838; 
+            color: #fff;
+            box-shadow: 0 0 10px rgba(217, 72, 56, 0.4);
+        }
+        .nudge-step.completed {
+            background-color: #8c7b65; 
+            color: #fff;
+        }
+        .nudge-line {
+            width: 35px;
+            height: 3px;
+            background-color: #e5dfcf;
+            margin: 0 5px;
+            transition: 0.3s;
+        }
+        .nudge-line.completed {
+            background-color: #8c7b65;
+        }
+
+        h1, h2, p { color: #333; margin-bottom: 20px; word-break: keep-all; }
+        .title { font-size: 24px; font-weight: 700; margin-bottom: 20px; line-height: 1.4; }
+        .question { font-size: 17px; font-weight: 700; margin-bottom: 25px; line-height: 1.5; }
+
+        /* 버튼 스타일 */
+        .btn {
+            background: #8c7b65;
+            color: #fff;
+            border: none;
+            padding: 16px 20px;
+            font-size: 16px;
+            font-family: inherit;
+            border-radius: 30px;
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 12px;
+            transition: 0.2s;
+            position: relative;
+            z-index: 999; 
+        }
+        .btn:active { background: #5c4a3d; transform: scale(0.98); }
+        .btn-outline { background: transparent; border: 2px solid #8c7b65; color: #8c7b65; font-weight: bold; }
+
+        .coin-img {
+            width: 90px; height: 90px;
+            background: gold;
+            border-radius: 50%;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 18px;
+            color: #b8860b;
+            border: 5px solid #daa520;
+            margin: 10px auto 20px auto;
+            animation: pop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+
+    <div id="bg-landing" class="bg-layer active" style="background-image: url('Gemini_Generated_Image_2zgskm2zgskm2zgs.jpg');"></div>
+    <div id="bg-course1" class="bg-layer" style="background-image: url('Gemini_Generated_Image_ugc1utugc1utugc1.jpg');"></div>
+    <div id="bg-course2" class="bg-layer" style="background-image: url('Gemini_Generated_Image_afccibafccibafcc.jpg');"></div>
+
+    <div id="screen-landing" class="screen active">
+        <div class="screen-inner">
+            <div class="scroll-ui">
+                <h1 class="title">Namhansanseong Fortress,<br>Walking the Path of a Thousand Years</h1>
+                <p>Discover the history of Namhansanseong hidden in the exhibition,<br>and become the guardian of a millennium.</p>
+                <button type="button" class="btn" onclick="nextScreen('screen-quiz1')">Solve Quiz & Earn Coins</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="screen-quiz1" class="screen">
+        <div class="screen-inner">
+            <div class="scroll-ui">
+                <div class="nudge-container">
+                    <div class="nudge-step active">1</div>
+                    <div class="nudge-line"></div>
+                    <div class="nudge-step">2</div>
+                    <div class="nudge-line"></div>
+                    <div class="nudge-step">✔</div>
+                </div>
+                <p style="color:#d94838; font-weight:bold; margin-bottom:10px;">[Course 1 : Exploring the Terrain]</p>
+                <h2 class="question">Namhansanseong has a naturally advantageous terrain for defense, with mountain peaks surrounding the valleys in a circular shape. What is this type of terrain called?</h2>
+                <button type="button" class="btn btn-outline" onclick="checkAnswer(1, 'Pogoksik Terrain')">Pogoksik Terrain</button>
+                <button type="button" class="btn btn-outline" onclick="checkAnswer(1, 'Seafloor Terrain')">Seafloor Terrain</button>
+                <button type="button" class="btn btn-outline" onclick="checkAnswer(1, 'Desert Terrain')">Desert Terrain</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="screen-success1" class="screen">
+        <div class="screen-inner">
+            <div class="scroll-ui">
+                <div class="nudge-container">
+                    <div class="nudge-step completed">1</div>
+                    <div class="nudge-line completed"></div>
+                    <div class="nudge-step active">2</div>
+                    <div class="nudge-line"></div>
+                    <div class="nudge-step">✔</div>
+                </div>
+                <h1 style="color:#d94838;">Correct!</h1>
+                <div class="coin-img">1 Coin</div>
+                <p style="font-weight:bold; margin-bottom: 20px;">You earned 1 Coin!</p>
+                <button type="button" class="btn" onclick="nextScreen('screen-quiz2')">Go to Course 2 Mission</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="screen-quiz2" class="screen">
+        <div class="screen-inner">
+            <div class="scroll-ui">
+                <div class="nudge-container">
+                    <div class="nudge-step completed">1</div>
+                    <div class="nudge-line completed"></div>
+                    <div class="nudge-step active">2</div>
+                    <div class="nudge-line"></div>
+                    <div class="nudge-step">✔</div>
+                </div>
+                <p style="color:#2e7d32; font-weight:bold; margin-bottom:10px;">[Course 2 : Pine Forest]</p>
+                <h2 class="question">There is a secret seal mark hidden in the corner of the Pine Forest panel! What are the two characters inside this seal, which was stamped by the Joseon royal court to prohibit logging?</h2>
+                <button type="button" class="btn btn-outline" onclick="checkAnswer(2, 'Songgye')">Songgye (松契)</button>
+                <button type="button" class="btn btn-outline" onclick="checkAnswer(2, 'Geumbeol')">Geumbeol (禁伐)</button>
+                <button type="button" class="btn btn-outline" onclick="checkAnswer(2, 'Gakmyeong')">Gakmyeong (刻銘)</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="screen-success2" class="screen">
+        <div class="screen-inner">
+            <div class="scroll-ui">
+                <div class="nudge-container">
+                    <div class="nudge-step completed">1</div>
+                    <div class="nudge-line completed"></div>
+                    <div class="nudge-step completed">2</div>
+                    <div class="nudge-line completed"></div>
+                    <div class="nudge-step active">✔</div>
+                </div>
+                <h1 style="color:#d94838;">Correct!</h1>
+                <div class="coin-img">2 Coins</div>
+                <p style="font-weight:bold; margin-bottom: 20px;">You earned all 2 Coins!</p>
+                
+                <!-- 유튜브 구독 링크 연결 및 버튼 텍스트 변경 -->
+                <button type="button" class="btn" onclick="window.location.href='https://youtube.com/@namhansanseong2442?si=i11ECUodFYRx5h56'">Subscribe to Namhansanseong YouTube</button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // 배경 전환 처리 함수
+    function changeBackground(bgId) {
+        document.querySelectorAll('.bg-layer').forEach(el => el.classList.remove('active'));
+        document.getElementById(bgId).classList.add('active');
+    }
+
+    // 화면 이동 처리 함수 (배경 연동 포함)
+    function nextScreen(screenId) {
+        if (screenId === 'screen-landing') changeBackground('bg-landing');
+        else if (screenId === 'screen-quiz1' || screenId === 'screen-success1') changeBackground('bg-course1');
+        else if (screenId === 'screen-quiz2' || screenId === 'screen-success2') changeBackground('bg-course2');
+
+        document.querySelectorAll('.screen').forEach(el => {
+            el.classList.remove('active');
+            el.scrollTop = 0; 
+        });
+        document.getElementById(screenId).classList.add('active');
+    }
+
+    // 정답 체크 로직
+    function checkAnswer(quizNum, answer) {
+        if (quizNum === 1) {
+            if (answer === 'Pogoksik Terrain') {
+                nextScreen('screen-success1');
+            } else {
+                alert("Oops! That's incorrect. Please check the panel once more!");
+            }
+        } else if (quizNum === 2) {
+            if (answer === 'Geumbeol') {
+                nextScreen('screen-success2');
+            } else {
+                alert("Oops! That's incorrect. Please check the panel once more!");
+            }
+        }
+    }
+</script>
+
+</body>
+</html>
